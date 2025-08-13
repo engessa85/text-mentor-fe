@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLanguage } from "@/components/providers/language-provider";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useRouter } from "next/navigation";
-import { Upload, FileText, MessageCircle, Sparkles } from "lucide-react";
+import { Upload, FileText, MessageCircle, Sparkles, Loader2 } from "lucide-react";
 import { useFile } from "../providers/file-providers";
 import { useToast } from "@/hooks/use-toast";
 import { CommingFileType } from "../providers/file-providers";
@@ -24,6 +24,8 @@ export function DashboardPage() {
   const { test, gettingFiles, Commingfiles, uploadFile, deleteFile, readFile } =
     useFile();
   const { toast } = useToast();
+  const [loadingGettingFile, setLoadingGettingFile] = useState(false);
+  const [loadingUpload, setLoadingUpload] = useState(false);
 
   useEffect(() => {
     const access_token = localStorage.getItem("access_token");
@@ -33,31 +35,28 @@ export function DashboardPage() {
     }
   }, [user, Commingfiles]);
 
+  useEffect(() => {
+    const access_token = localStorage.getItem("access_token");
 
+    // If no token, go straight to login
+    if (!access_token) {
+      localStorage.removeItem("access_token");
+      router.push("/auth/signin");
+      return;
+    }
+
+    // If we already know the user is not logged in, go to login
+    if (!loading && !user) {
+      localStorage.removeItem("access_token");
+      router.push("/auth/signin");
+    }
+  }, [loading, user, router]);
 
   useEffect(() => {
-  const access_token = localStorage.getItem("access_token");
-
-  // If no token, go straight to login
-  if (!access_token) {
-    localStorage.removeItem("access_token");
-    router.push("/auth/signin");
-    return;
-  }
-
-  // If we already know the user is not logged in, go to login
-  if (!loading && !user) {
-    localStorage.removeItem("access_token");
-    router.push("/auth/signin");
-  }
-}, [loading, user, router]);
-
-
-  useEffect(() => {
-    console.log(selectedFileId);
     if (!selectedFileId) {
       return;
     }
+
     const openFile = async (id: number) => {
       const token = localStorage.getItem("access_token");
       if (!token) return;
@@ -84,6 +83,8 @@ export function DashboardPage() {
       return;
     }
 
+    setLoadingUpload(true);
+
     const success = await uploadFile(file, token);
 
     if (success) {
@@ -101,6 +102,7 @@ export function DashboardPage() {
     }
 
     e.target.value = ""; // reset input
+    setLoadingUpload(false); // stop spinner
   };
 
   const handleFileDeleted = async (id: number) => {
@@ -145,6 +147,7 @@ export function DashboardPage() {
     }
 
     try {
+      setLoadingGettingFile(true);
       const success = await gettingFiles(access_token);
       if (success) {
         return;
@@ -161,8 +164,9 @@ export function DashboardPage() {
         description: "Error getting files!!",
         variant: "destructive",
       });
-       localStorage.removeItem("access_token");
-       router.push("/auth/signin");
+      localStorage.removeItem("access_token");
+    }finally {
+      setLoadingGettingFile(false);
     }
   };
 
@@ -219,11 +223,17 @@ export function DashboardPage() {
               <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">
                 {t("dashboard.uploadYourFile")}
               </h2>
-              <input
-                type="file"
-                onChange={handleUpload}
-                className="border rounded-lg px-4 py-2 file:bg-blue-600 file:text-white file:rounded-lg file:px-4 file:py-2 file:cursor-pointer"
-              />
+              {loadingUpload ? (
+    <div className="flex justify-center items-center py-4">
+      <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
+    </div>
+  ) : (
+    <input
+      type="file"
+      onChange={handleUpload}
+      className="border rounded-lg px-4 py-2 file:bg-blue-600 file:text-white file:rounded-lg file:px-4 file:py-2 file:cursor-pointer"
+    />
+  )}
             </div>
           </TabsContent>
 
@@ -233,11 +243,12 @@ export function DashboardPage() {
               onFileDeleted={handleFileDeleted}
               onFileSelected={setSelectedFileId}
               showAll={true}
+              loading={loadingGettingFile}
             />
           </TabsContent>
 
           <TabsContent value="chat" className="space-y-6">
-            <ChatInterface filecontent = {files}/>
+            <ChatInterface filecontent={files} />
           </TabsContent>
         </Tabs>
       </div>

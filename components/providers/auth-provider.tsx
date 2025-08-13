@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState } from "react";
 
 interface User {
   user_data: {
@@ -24,14 +24,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // useEffect(() => {
-  //   // Check for existing session
-  //   const savedUser = localStorage.getItem("user")
-  //   if (savedUser) {
-  //     setUser(JSON.parse(savedUser))
-  //   }
-  //   setLoading(false)
-  // }, [])
 
   const login = async (email: string, password: string): Promise<boolean> => {
     try {

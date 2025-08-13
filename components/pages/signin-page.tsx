@@ -20,7 +20,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { Navbar } from "@/components/layout/navbar";
 import { useToast } from "@/hooks/use-toast";
 import { Sparkles, Mail, Lock } from "lucide-react";
-import { ar } from "date-fns/locale";
+
 
 export function SignInPage() {
   const [email, setEmail] = useState("");

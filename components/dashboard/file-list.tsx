@@ -18,11 +18,13 @@ import {
   Clock,
   CheckCircle,
   AlertCircle,
+  Loader2
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { useToast } from "@/hooks/use-toast";
 import { CommingFileType } from "../providers/file-providers";
 import { useState } from "react";
+
 
 interface FileListProps {
   files: CommingFileType[];
@@ -30,10 +32,12 @@ interface FileListProps {
   onFileSelected: (id: number) => void;
   showAll?: boolean;
   onFileDeleted: (id: number) => void;
+  loading:boolean
 }
 
 export function FileList({
   files,
+  loading,
 
   onFileSelected,
   showAll = true,
@@ -43,6 +47,10 @@ export function FileList({
   const { toast } = useToast();
 
   const [selectedFileId, setSelectedFileId] = useState<number | null>(null);
+
+
+  console.log(loading);
+  
 
   const downloadFile = async (fileId: string, fileName: string) => {
     try {
@@ -111,6 +119,14 @@ export function FileList({
         return <Badge variant="secondary">Unknown</Badge>;
     }
   };
+
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin text-gray-500" />
+      </div>
+    );}
 
   if (files.length === 0) {
     return (

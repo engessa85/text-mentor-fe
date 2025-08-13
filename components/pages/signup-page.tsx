@@ -13,7 +13,7 @@ import { useLanguage } from "@/components/providers/language-provider"
 import { useAuth } from "@/components/providers/auth-provider"
 import { Navbar } from "@/components/layout/navbar"
 import { useToast } from "@/hooks/use-toast"
-import { Sparkles, Mail, Lock, User } from "lucide-react"
+import { Sparkles, Mail, Lock } from "lucide-react"
 
 export function SignUpPage() {
  
